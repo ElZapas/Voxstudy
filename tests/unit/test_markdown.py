@@ -11,11 +11,6 @@ class StudyGuideMarkdownTests(unittest.TestCase):
         guide = {
             "title": "República romana",
             "summary": "La clase explica sus instituciones.",
-            "summary_levels": {
-                "one_sentence": "Roma organizó un gobierno republicano.",
-                "paragraph": "La clase describe instituciones y responsabilidades.",
-                "by_topic": [{"topic": "Senado", "summary": "Aconsejaba a los magistrados."}],
-            },
             "learning_objectives": ["Explicar la función del Senado."],
             "guiding_questions": ["¿Qué función tenía el Senado?"],
             "outline": [{
@@ -38,7 +33,6 @@ class StudyGuideMarkdownTests(unittest.TestCase):
             ],
             "common_confusions": [{"confusion": "Senado y magistrados", "clarification": "Tenían funciones distintas."}],
             "exam_questions": [{"question": "¿Qué hacía el Senado?", "answer": "Aconsejaba a los magistrados."}],
-            "flashcards": [{"question": "Función del Senado", "answer": "Aconsejar a los magistrados."}],
             "review_notes": [{"issue": "No se entiende el nombre de una institución."}],
         }
 
@@ -56,7 +50,7 @@ class StudyGuideMarkdownTests(unittest.TestCase):
         self.assertIn("## Desarrollo", markdown)
         self.assertIn("## Palabras clave", markdown)
         self.assertIn("## Autoevaluación", markdown)
-        self.assertIn("#flashcards", markdown)
+        self.assertNotIn("#flashcards", markdown)
         self.assertIn("[[Historia/Republica|República romana]]", markdown)
         self.assertNotIn("título inventado", markdown)
         self.assertNotIn("Fuera/NoExiste", markdown)

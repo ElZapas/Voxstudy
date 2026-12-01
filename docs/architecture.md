@@ -18,8 +18,8 @@ Si el procesamiento se interrumpe, `status` muestra el progreso y una nueva ejec
 1. `workflow.py` selecciona una transcripción, por defecto la más reciente.
 2. `adapters/obsidian.py` lee el cuerpo de la nota y excluye el frontmatter. `workflow.py` vuelve a limpiar logs de Voxtype, incluso en notas creadas antes de este filtro.
 3. `application/vault_index.py` construye un índice local de la bóveda y rankea hasta 12 notas candidatas con BM25, excluyendo la transcripción fuente.
-4. `prompts.py` carga el prompt de sistema predeterminado o la personalización del usuario desde `~/.config/voxstudy/guide_prompt.md`. `adapters/deepseek.py` envía la transcripción limpia y metadatos limitados de las candidatas a la API oficial de DeepSeek (`https://api.deepseek.com/chat/completions`) con `DEEPSEEK_API_KEY`, usando el modelo `deepseek-flash` y solicitando JSON con estructura para guía, mapa conceptual y relaciones con la bóveda.
-5. `markdown.py` renderiza resumen por niveles, preguntas guía, desarrollo, términos, mapa conceptual Mermaid, relaciones wikilink validadas, autoevaluación plegable y tarjetas. La guía no incluye marcas de tiempo.
+4. `prompts.py` carga el prompt de sistema predeterminado o la personalización del usuario desde `~/.config/voxstudy/guide_prompt.md`. `adapters/deepseek.py` envía la transcripción limpia y metadatos de hasta seis candidatas a la API oficial de DeepSeek (`https://api.deepseek.com/chat/completions`) con `DEEPSEEK_API_KEY`, usando `deepseek-flash`, desactivando el modo de razonamiento y solicitando JSON con límites de extensión.
+5. `markdown.py` renderiza un resumen, preguntas guía, desarrollo, términos, mapa conceptual Mermaid, relaciones wikilink validadas y autoevaluación plegable. La guía no incluye marcas de tiempo ni tarjetas.
 6. `adapters/obsidian.py` guarda la guía en su propia carpeta dentro de la bóveda.
 
 La transcripción se mantiene local durante la captura. La generación de guía es una acción separada y comparte el texto con DeepSeek; no envía el audio.

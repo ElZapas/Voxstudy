@@ -59,15 +59,7 @@ def render_study_guide(
 ) -> str:
     title = _clean_text(guide.get("title") or source_note.stem)
     source_link = f"[[{source_note.stem}]]"
-    summary_levels = guide.get("summary_levels")
-    if not isinstance(summary_levels, dict):
-        summary_levels = {}
-    one_sentence = _clean_text(summary_levels.get("one_sentence")) or _clean_text(
-        guide.get("summary")
-    )
-    paragraph = _clean_text(summary_levels.get("paragraph")) or _clean_text(
-        guide.get("summary")
-    )
+    summary = _clean_text(guide.get("summary"))
     lines = [
         "---",
         "type: study-guide",
@@ -87,21 +79,9 @@ def render_study_guide(
         "",
         "## Resumen",
         "",
-        f"**En una frase:** {one_sentence}" if one_sentence else "",
-        "",
-        paragraph,
+        summary,
         "",
     ]
-    by_topic = summary_levels.get("by_topic", [])
-    if isinstance(by_topic, list) and by_topic:
-        lines.extend(["### Síntesis por tema", ""])
-        for item in by_topic:
-            if isinstance(item, dict):
-                topic = _clean_text(item.get("topic"))
-                summary = _clean_text(item.get("summary"))
-                if topic and summary:
-                    lines.append(f"- **{topic}:** {summary}")
-        lines.append("")
 
     guiding_questions = _strings(guide.get("guiding_questions"))
     if guiding_questions:
@@ -200,18 +180,6 @@ def render_study_guide(
         lines.append("*(No se generaron preguntas de práctica.)*")
     lines.append("")
 
-    flashcards = guide.get("flashcards", [])
-    if isinstance(flashcards, list) and flashcards:
-        lines.extend(["## Tarjetas", "", "#flashcards"])
-        for item in flashcards:
-            if not isinstance(item, dict):
-                continue
-            question = _clean_text(item.get("question"))
-            answer = _clean_text(item.get("answer"))
-            if question and answer:
-                lines.append(f"{question} :: {answer}")
-        lines.append("")
-
     lines.extend(["## Por verificar", ""])
     review = guide.get("review_notes", [])
     if isinstance(review, list) and review:
@@ -285,7 +253,7 @@ def _render_vault_relations(value: object, allowed_notes: dict[str, str]) -> lis
     if not isinstance(value, list):
         return []
     lines: list[str] = []
-    for item in value:
+    for item in value[:6]:
         if not isinstance(item, dict):
             continue
         raw_path = item.get("path")

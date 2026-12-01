@@ -30,6 +30,7 @@ def request_guide(
     candidates = json.dumps(related_notes or [], ensure_ascii=False)
     body = {
         "model": model,
+        "thinking": {"type": "disabled"},
         "messages": [
             {"role": "system", "content": load_guide_system_prompt()},
             {

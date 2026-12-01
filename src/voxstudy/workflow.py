@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+import re
 from pathlib import Path
 from typing import Callable
 
@@ -125,23 +126,31 @@ def create_guide(
     config = load_config()
     source_note = select_transcript(config, requested_transcript)
     transcript = clean_transcription_text(transcript_body(source_note))
+    transcript = _prepare_guide_transcript(transcript)
     vault_index = build_vault_index(config.vault)
     source_relative_path = source_note.relative_to(config.vault).as_posix()
+    guide_folder_prefix = f"{config.guide_folder.as_posix().rstrip('/')}/"
+    source_guide_prefix = f"{source_note.stem}-guia-"
+    excluded_paths = {source_relative_path}
+    excluded_paths.update(
+        note.path
+        for note in vault_index
+        if note.note_type == "study-guide"
+        and note.path.startswith(guide_folder_prefix)
+        and Path(note.path).name.startswith(source_guide_prefix)
+    )
     ranked_notes = rank_related_notes(
         transcript,
         vault_index,
-        limit=12,
-        exclude_paths={source_relative_path},
+        limit=6,
+        exclude_paths=excluded_paths,
     )
     related_notes: list[dict[str, object]] = [
         {
             "path": item.note.path,
             "title": item.note.title,
-            "aliases": list(item.note.aliases[:8]),
-            "tags": list(item.note.tags[:8]),
-            "summary": item.note.summary[:400],
-            "headings": list(item.note.headings[:10]),
-            "matched_terms": list(item.matched_terms[:15]),
+            "summary": item.note.summary[:250],
+            "matched_terms": list(item.matched_terms[:8]),
         }
         for item in ranked_notes
     ]
@@ -162,6 +171,14 @@ def create_guide(
         usage=usage,
         transcript_characters=len(transcript),
     )
+
+
+def _prepare_guide_transcript(transcript: str) -> str:
+    """Remove transcript metadata that the study guide must not reproduce."""
+    transcript = re.sub(r"(?m)^Duración aproximada:.*\n?", "", transcript)
+    transcript = re.sub(r"(?m)^#{1,6}\s*\[?\d{2}:\d{2}:\d{2}\]?\s*\n?", "", transcript)
+    transcript = re.sub(r"\n{3,}", "\n\n", transcript)
+    return transcript.strip()
 
 
 def _report_progress(callback: ProgressCallback | None, progress: WorkflowProgress) -> None:
